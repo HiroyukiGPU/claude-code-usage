@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Claude Code Story</title>
+  <title>code usage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -274,39 +274,39 @@
 </head>
 <body>
   <!-- Loading -->
-  <div class="loading-screen">Loading your data...</div>
+  <div class="loading-screen">データを読み込み中...</div>
 
   <!-- Tooltip -->
   <div class="tooltip preserve-case" id="tooltip"></div>
 
   <!-- ═══ Hero ═══ -->
   <section class="hero">
-    <div class="hero-label">claude code analytics</div>
-    <h1>your claude code story</h1>
+    <div class="hero-label">claude code 分析</div>
+    <h1>あなたの Claude Code ストーリー</h1>
     <p class="hero-subtitle" id="hero-subtitle"></p>
     <div class="hero-stats">
       <div class="stat-card">
         <div class="stat-value" id="stat-sessions">0</div>
-        <div class="stat-label">sessions</div>
+        <div class="stat-label">セッション</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="stat-messages">0</div>
-        <div class="stat-label">messages</div>
+        <div class="stat-label">メッセージ</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="stat-tokens">0</div>
-        <div class="stat-label">total tokens</div>
+        <div class="stat-label">総トークン</div>
       </div>
     </div>
     <div class="hero-meta" id="hero-meta"></div>
-    <div class="scroll-hint">scroll to explore</div>
+    <div class="scroll-hint">スクロールして見る</div>
   </section>
 
   <!-- ═══ Section 1: Timeline ═══ -->
   <div class="section-intro">
     <span class="section-num">01</span>
-    <h2>the timeline</h2>
-    <p>your activity day by day</p>
+    <h2>タイムライン</h2>
+    <p>日ごとのアクティビティ</p>
   </div>
   <section class="scroll-section" id="sec-timeline">
     <div class="scroll-text">
@@ -322,8 +322,8 @@
   <!-- ═══ Section 2: Projects ═══ -->
   <div class="section-intro">
     <span class="section-num">02</span>
-    <h2>your projects</h2>
-    <p>what you've been building</p>
+    <h2>プロジェクト</h2>
+    <p>何を作ってきたか</p>
   </div>
   <section class="scroll-section" id="sec-projects">
     <div class="scroll-text">
@@ -339,8 +339,8 @@
   <!-- ═══ Section 3: Tools ═══ -->
   <div class="section-intro">
     <span class="section-num">03</span>
-    <h2>the tool belt</h2>
-    <p>how claude helped you code</p>
+    <h2>ツール</h2>
+    <p>Claude がどう支えたか</p>
   </div>
   <section class="scroll-section" id="sec-tools">
     <div class="scroll-text">
@@ -356,8 +356,8 @@
   <!-- ═══ Section 4: Rhythm ═══ -->
   <div class="section-intro">
     <span class="section-num">04</span>
-    <h2>your rhythm</h2>
-    <p>when the magic happens</p>
+    <h2>リズム</h2>
+    <p>いつ作業しているか</p>
   </div>
   <section class="scroll-section" id="sec-rhythm">
     <div class="scroll-text">
@@ -373,8 +373,8 @@
   <!-- ═══ Section 5: Goals & Intentions ═══ -->
   <div class="section-intro">
     <span class="section-num">05</span>
-    <h2>your intentions</h2>
-    <p>what you were trying to accomplish</p>
+    <h2>意図</h2>
+    <p>何を達成しようとしていたか</p>
   </div>
   <section class="scroll-section" id="sec-goals">
     <div class="scroll-text">
@@ -390,8 +390,8 @@
   <!-- ═══ Section 6: Outcomes & Quality ═══ -->
   <div class="section-intro">
     <span class="section-num">06</span>
-    <h2>how it went</h2>
-    <p>outcomes, friction, and what worked</p>
+    <h2>結果</h2>
+    <p>成果、つまずき、うまくいったこと</p>
   </div>
   <section class="scroll-section" id="sec-outcomes">
     <div class="scroll-text">
@@ -413,20 +413,101 @@
      Constants & Helpers
      ═══════════════════════════════════════════════════════════ */
   const COLORS = ['#e8855a','#7dcfff','#9ece6a','#e0af68','#bb9af7','#f7768e','#73daca','#ff9e64','#2ac3de','#b4f9f8'];
-  const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAYS = ['月','火','水','木','金','土','日'];
+  const DAY_NAMES = ['月曜日','火曜日','水曜日','木曜日','金曜日','土曜日','日曜日'];
+  const OUTCOME_LABELS = {
+    fully_achieved: '完全達成',
+    mostly_achieved: 'ほぼ達成',
+    partially_achieved: '一部達成',
+    not_achieved: '未達成',
+    unclear_from_transcript: 'ログから判定不可',
+    unknown: '不明'
+  };
+  const HELPFULNESS_LABELS = {
+    essential: '不可欠',
+    very_helpful: 'とても役立った',
+    moderately_helpful: 'ある程度役立った',
+    slightly_helpful: '少し役立った',
+    unhelpful: '役立たなかった',
+    unknown: '不明'
+  };
+  const SESSION_TYPE_LABELS = {
+    coding: '実装',
+    debugging: 'デバッグ',
+    planning: '計画',
+    research: '調査',
+    review: 'レビュー',
+    refactoring: 'リファクタリング',
+    setup: 'セットアップ',
+    unknown: '不明'
+  };
+  const GOAL_LABELS = {
+    bug_fixing: 'バグ修正',
+    debugging: 'デバッグ',
+    feature_implementation: '機能実装',
+    feature_development: '機能開発',
+    refactoring: 'リファクタリング',
+    code_explanation: 'コード説明',
+    testing: 'テスト',
+    documentation: 'ドキュメント作成',
+    research: '調査',
+    planning: '計画',
+    setup: 'セットアップ',
+    deployment: 'デプロイ',
+    performance_optimization: '性能改善',
+    code_review: 'コードレビュー',
+    ui_design: 'UI デザイン',
+    frontend_development: 'フロントエンド開発',
+    backend_development: 'バックエンド開発',
+    full_stack_development: 'フルスタック開発',
+    data_analysis: 'データ分析',
+    automation: '自動化',
+    unknown: '不明'
+  };
+  const FRICTION_LABELS = {
+    unclear_requirements: '要件が曖昧',
+    tool_limitations: 'ツールの制約',
+    missing_context: '文脈不足',
+    incorrect_assumptions: '誤った前提',
+    environment_issues: '環境の問題',
+    flaky_behavior: '不安定な挙動',
+    ambiguous_output: '出力が曖昧',
+    unknown: '不明'
+  };
+  const SUCCESS_FACTOR_LABELS = {
+    clear_requirements: '要件が明確',
+    good_output: '良い出力',
+    strong_reasoning: '推論が適切',
+    correct_tool_use: 'ツール選択が適切',
+    iterative_refinement: '反復改善',
+    useful_context: '十分な文脈',
+    fast_execution: '実行が速い',
+    unknown: '不明'
+  };
 
   function fmtDate(iso) {
     if (!iso) return '—';
-    const d = new Date(iso);
-    return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+    return new Intl.DateTimeFormat('ja-JP', {
+      month: 'numeric',
+      day: 'numeric',
+      timeZone: 'UTC'
+    }).format(new Date(iso));
   }
   function fmtNum(n) {
     if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
     if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'K';
     return n.toLocaleString();
   }
-  function fmtFull(n) { return n.toLocaleString(); }
+  function fmtFull(n) { return n.toLocaleString('ja-JP'); }
+  function labelFor(name, map = {}) {
+    return map[name] || String(name || '不明').replace(/_/g, ' ');
+  }
+  function fmtGoalName(name) { return labelFor(name, GOAL_LABELS); }
+  function fmtSessionTypeName(name) { return labelFor(name, SESSION_TYPE_LABELS); }
+  function fmtOutcomeName(name) { return labelFor(name, OUTCOME_LABELS); }
+  function fmtHelpfulnessName(name) { return labelFor(name, HELPFULNESS_LABELS); }
+  function fmtFrictionName(name) { return labelFor(name, FRICTION_LABELS); }
+  function fmtSuccessFactorName(name) { return labelFor(name, SUCCESS_FACTOR_LABELS); }
 
   const tooltip = document.getElementById('tooltip');
   function showTip(html, evt) {
@@ -470,15 +551,15 @@
     })
     .catch(err => {
       document.querySelector('.loading-screen').innerHTML =
-        '<div style="text-align:center;max-width:420px"><p style="margin-bottom:1rem">could not load data.json</p>' +
-        '<p style="opacity:0.5;font-size:0.85rem">run: <code class="preserve-case">python3 process_data.py && python3 -m http.server</code></p></div>';
+        '<div style="text-align:center;max-width:420px"><p style="margin-bottom:1rem">data.json を読み込めませんでした</p>' +
+        '<p style="opacity:0.5;font-size:0.85rem">実行: <code class="preserve-case">python3 process_data.py && python3 -m http.server</code></p></div>';
     });
 
   /* ─── Hero ────────────────────────────────────────────── */
   function initHero(data) {
     const o = data.overview;
     document.getElementById('hero-subtitle').textContent =
-      `${o.daySpan} days of ai-assisted coding`;
+      `${o.daySpan}日間の AI 支援コーディング`;
 
     setTimeout(() => {
       animateValue(document.getElementById('stat-sessions'), o.totalSessions, 1200);
@@ -490,11 +571,11 @@
     const sonnet = data.models.find(m => m.name.includes('sonnet'));
     const meta = document.getElementById('hero-meta');
     meta.innerHTML = `
-      <span>${fmtDate(o.firstDate)} – ${fmtDate(o.lastDate)}, ${new Date(o.lastDate).getUTCFullYear()}</span>
+      <span>${fmtDate(o.firstDate)} - ${fmtDate(o.lastDate)} ${new Date(o.lastDate).getUTCFullYear()}年</span>
       <span class="dot"></span>
-      <span>${data.projects.length} projects</span>
+      <span>${data.projects.length}件のプロジェクト</span>
       <span class="dot"></span>
-      <span>${opus ? fmtFull(opus.count) : '—'} opus + ${sonnet ? fmtFull(sonnet.count) : '—'} sonnet responses</span>
+      <span>${opus ? fmtFull(opus.count) : '—'}件の Opus + ${sonnet ? fmtFull(sonnet.count) : '—'}件の Sonnet 応答</span>
     `;
   }
 
@@ -506,104 +587,100 @@
     const totalDays = tl.length;
 
     const firstDay = tl[0];
-    const firstTwoMsgs = tl.slice(0, 2).reduce((s, d) => s + d.messages, 0);
-    document.getElementById('tl-step-0').innerHTML = `<p>it started on <span class="hl">${fmtDate(data.overview.firstDate)}</span>.
-      that first day, you sent <span class="hl">${fmtFull(firstDay.messages)} messages</span> across
-      <span class="hl">${firstDay.sessions} session${firstDay.sessions > 1 ? 's' : ''}</span>. something clicked.</p>`;
-    document.getElementById('tl-step-1').innerHTML = `<p>your busiest day was <span class="hl">${fmtDate(busiest.date)}</span>
-      with <span class="hl">${fmtFull(busiest.messages)} messages</span> across ${busiest.sessions} sessions.
+    document.getElementById('tl-step-0').innerHTML = `<p>始まりは <span class="hl">${fmtDate(data.overview.firstDate)}</span>。
+      最初の日に送ったのは <span class="hl">${fmtFull(firstDay.messages)}件のメッセージ</span>、
+      セッション数は <span class="hl">${firstDay.sessions}件</span> でした。ここから流れが動き出します。</p>`;
+    document.getElementById('tl-step-1').innerHTML = `<p>最も活発だった日は <span class="hl">${fmtDate(busiest.date)}</span>。
+      <span class="hl">${fmtFull(busiest.messages)}件のメッセージ</span> が ${busiest.sessions}件のセッションで交わされました。
       ${second.messages > busiest.messages * 0.8
-        ? `<span class="hl">${fmtDate(second.date)}</span> came close with ${fmtFull(second.messages)}.`
-        : `that's ${Math.round(busiest.messages / (data.overview.totalMessages / totalDays))}x your daily average.`}</p>`;
-    document.getElementById('tl-step-2').innerHTML = `<p>over ${data.overview.daySpan} days, a rhythm emerged.
-      <span class="hl">${totalDays} active days</span> of focused work,
-      with ${data.overview.daySpan - totalDays} quiet days in between — ${totalDays > data.overview.daySpan * 0.6 ? 'a steady cadence.' : 'intense bursts followed by rest.'}</p>`;
+        ? `<span class="hl">${fmtDate(second.date)}</span> も ${fmtFull(second.messages)}件でかなり近い水準でした。`
+        : `これは日次平均の ${Math.round(busiest.messages / (data.overview.totalMessages / totalDays))}倍です。`}</p>`;
+    document.getElementById('tl-step-2').innerHTML = `<p>${data.overview.daySpan}日を通して、作業のリズムが見えてきます。
+      集中して動いた日は <span class="hl">${totalDays}日</span>、
+      その合間に静かな日は ${data.overview.daySpan - totalDays}日ありました。${totalDays > data.overview.daySpan * 0.6 ? '安定して継続していたタイプです。' : '集中の波と休止がはっきり分かれるタイプです。'}</p>`;
 
     const pj = data.projects;
     const top = pj[0];
     const topPct = Math.round(top.messages / data.overview.totalMessages * 100);
-    document.getElementById('pj-step-0').innerHTML = `<p>you explored
-      <span class="hl">${pj.length} distinct projects</span>.
-      each bubble represents one project, sized by how much you and claude talked about it.</p>`;
-    document.getElementById('pj-step-1').innerHTML = `<p><span class="hl">${top.name}</span> leads the pack
-      with <span class="hl">${fmtFull(top.messages)} messages</span> across ${top.sessions} sessions —
-      ${topPct}% of all your conversations.</p>`;
+    document.getElementById('pj-step-0').innerHTML = `<p>取り組んだプロジェクトは
+      <span class="hl">${pj.length}件</span>。
+      各バブルは1つのプロジェクトを表し、サイズは Claude とのやり取り量です。</p>`;
+    document.getElementById('pj-step-1').innerHTML = `<p><span class="hl">${top.name}</span> が最も大きく、
+      <span class="hl">${fmtFull(top.messages)}件のメッセージ</span> を ${top.sessions}件のセッションで記録しています。
+      全会話の ${topPct}% を占めています。</p>`;
     document.getElementById('pj-step-2').innerHTML = `<p>${pj.length > 3
-      ? `<span class="hl-pink">${pj[1].name}</span> (${fmtFull(pj[1].messages)}), <span class="hl-green">${pj[2].name}</span> (${fmtFull(pj[2].messages)}), and <span class="hl-amber">${pj[3].name}</span> (${fmtFull(pj[3].messages)}) round out the top four${pj[1].messages - pj[3].messages < pj[1].messages * 0.3 ? ' — tightly clustered, showing broad curiosity.' : '.'}`
-      : 'your projects span a diverse range of work.'}</p>`;
+      ? `<span class="hl-pink">${pj[1].name}</span> (${fmtFull(pj[1].messages)}件)、<span class="hl-green">${pj[2].name}</span> (${fmtFull(pj[2].messages)}件)、<span class="hl-amber">${pj[3].name}</span> (${fmtFull(pj[3].messages)}件) が続きます${pj[1].messages - pj[3].messages < pj[1].messages * 0.3 ? '。上位が拮抗していて、関心が幅広く分散していたことが分かります。' : '。'}`
+      : '複数の異なる種類の作業にまたがっていたことが分かります。'}</p>`;
 
     const tools = data.tools;
     const totalTools = tools.reduce((s, t) => s + t.count, 0);
-    document.getElementById('tl2-step-0').innerHTML = `<p>behind every conversation, claude used tools —
-      <span class="hl">${fmtFull(totalTools)} invocations</span> across
-      <span class="hl">${tools.length} different tools</span>.</p>`;
+    document.getElementById('tl2-step-0').innerHTML = `<p>会話の裏側では Claude がツールを使っています。
+      総呼び出し回数は <span class="hl">${fmtFull(totalTools)}回</span>、
+      使われたツールは <span class="hl">${tools.length}種類</span> です。</p>`;
     const toolPct = Math.round(tools[0].count / totalTools * 100);
-    document.getElementById('tl2-step-1').innerHTML = `<p><span class="hl preserve-case">${tools[0].name}</span> dominated
-      with <span class="hl">${fmtFull(tools[0].count)} uses</span> — ${toolPct}% of all tool calls.</p>`;
+    document.getElementById('tl2-step-1').innerHTML = `<p><span class="hl preserve-case">${tools[0].name}</span> が最多で、
+      <span class="hl">${fmtFull(tools[0].count)}回</span> 使用されています。全ツール呼び出しの ${toolPct}% です。</p>`;
     document.getElementById('tl2-step-2').innerHTML = `<p><span class="hl-pink preserve-case">${tools[1].name}</span>
-      comes next at ${fmtFull(tools[1].count)}${tools.length > 3 ? `, followed by
-      <span class="hl-green preserve-case">${tools[2].name}</span> (${fmtFull(tools[2].count)}) and <span class="hl-amber preserve-case">${tools[3].name}</span> (${fmtFull(tools[3].count)})` : ''}.
-      ${tools[0].name === 'Read' ? 'read first, act second — a deliberate workflow.' :
-        tools[0].name === 'Edit' ? 'editing was the primary mode — hands-on from the start.' :
-        tools[0].name === 'Bash' ? 'command-line heavy — claude spent most of its time executing.' :
-        'a clear preference in how claude works with you.'}</p>`;
+      は ${fmtFull(tools[1].count)}回で続きます${tools.length > 3 ? `。その後に
+      <span class="hl-green preserve-case">${tools[2].name}</span> (${fmtFull(tools[2].count)}回)、<span class="hl-amber preserve-case">${tools[3].name}</span> (${fmtFull(tools[3].count)}回) が並びます` : ''}。
+      ${tools[0].name === 'Read' ? 'まず読むことを重視し、その後に手を動かす進め方です。' :
+        tools[0].name === 'Edit' ? '編集中心で、最初から手を動かすスタイルです。' :
+        tools[0].name === 'Bash' ? 'コマンドライン中心で、実行主体の進め方です。' :
+        'Claude との作業スタイルに明確な傾向があります。'}</p>`;
 
 
     const weekendCount = data.weekly[5].count + data.weekly[6].count;
-    const weekdayCount = data.overview.totalMessages - weekendCount;
     const weekendPct = Math.round(weekendCount / data.overview.totalMessages * 100);
     const peakHour = data.hourly.reduce((a, b) => a.count > b.count ? a : b);
     const peakDay = data.weekly.reduce((a, b) => a.count > b.count ? a : b);
     const isWeekendHeavy = weekendPct > 35;
     const isEvenSplit = weekendPct >= 25 && weekendPct <= 35;
-    const timeOfDay = peakHour.hour < 6 ? 'night owl' : peakHour.hour < 12 ? 'morning' : peakHour.hour < 17 ? 'afternoon' : peakHour.hour < 21 ? 'evening' : 'late night';
-    document.getElementById('rh-step-0').innerHTML = `<p>when do you code with claude? this heatmap maps
-      your activity by <span class="hl">day of week</span> and <span class="hl">hour</span> (utc).</p>`;
+    const timeOfDay = peakHour.hour < 6 ? '深夜型' : peakHour.hour < 12 ? '朝型' : peakHour.hour < 17 ? '昼型' : peakHour.hour < 21 ? '夕方型' : '夜型';
+    document.getElementById('rh-step-0').innerHTML = `<p>Claude と一緒に作業するのはいつか。
+      このヒートマップは <span class="hl">曜日</span> と <span class="hl">時間帯</span>（UTC）ごとの活動量を示しています。</p>`;
     document.getElementById('rh-step-1').innerHTML = `<p>${isWeekendHeavy
-      ? `you're a <span class="hl">weekend warrior</span> — saturday and sunday account for <span class="hl">${weekendPct}%</span> of all messages.`
+      ? `あなたは <span class="hl">週末集中型</span> です。土日のメッセージが全体の <span class="hl">${weekendPct}%</span> を占めています。`
       : isEvenSplit
-        ? `your activity is <span class="hl">evenly spread</span> across the week — weekends make up <span class="hl">${weekendPct}%</span>, weekdays the rest.`
-        : `you're a <span class="hl">weekday coder</span> — ${100 - weekendPct}% of your messages happen monday through friday.`}</p>`;
-    document.getElementById('rh-step-2').innerHTML = `<p>peak hour: <span class="hl">${peakHour.hour}:00 utc</span>
-      with ${fmtFull(peakHour.count)} messages — you're an <span class="hl">${timeOfDay}</span> coder.
-      <span class="hl">${DAYS[peakDay.day]}</span> is your most active day overall.</p>`;
+        ? `活動は <span class="hl">週全体に均等</span> に広がっています。週末は <span class="hl">${weekendPct}%</span>、残りは平日です。`
+        : `あなたは <span class="hl">平日中心型</span> です。メッセージの ${100 - weekendPct}% が月曜から金曜に発生しています。`}</p>`;
+    document.getElementById('rh-step-2').innerHTML = `<p>最も活発な時間は <span class="hl">${peakHour.hour}:00 UTC</span>。
+      ${fmtFull(peakHour.count)}件のメッセージがあり、作業スタイルは <span class="hl">${timeOfDay}</span> です。
+      全体で最も活発な曜日は <span class="hl">${DAY_NAMES[peakDay.day]}</span> です。</p>`;
 
     // ── Goals section ──
     const ins = data.insights;
     if (ins && ins.goals && ins.goals.length) {
       const topGoal = ins.goals[0];
-      const fmtGoalName = n => n.replace(/_/g, ' ');
-      document.getElementById('gl-step-0').innerHTML = `<p>across ${ins.totalFacets} analyzed sessions, claude identified
-        <span class="hl">${ins.goals.length} distinct goal types</span> in your usage.
-        each bubble shows what you were trying to accomplish.</p>`;
-      document.getElementById('gl-step-1').innerHTML = `<p><span class="hl">${fmtGoalName(topGoal.name)}</span> was
-        your top goal with <span class="hl">${topGoal.count} sessions</span>.
-        ${ins.goals.length > 2 ? `<span class="hl-pink">${fmtGoalName(ins.goals[1].name)}</span> and
-        <span class="hl-green">${fmtGoalName(ins.goals[2].name)}</span> round out the top three.` : ''}</p>`;
+      document.getElementById('gl-step-0').innerHTML = `<p>${ins.totalFacets}件の分析対象セッションから、
+        <span class="hl">${ins.goals.length}種類の目的</span> が見えてきます。
+        各項目は、そのセッションで何を達成しようとしていたかを表しています。</p>`;
+      document.getElementById('gl-step-1').innerHTML = `<p>最も多かった目的は <span class="hl">${fmtGoalName(topGoal.name)}</span> で、
+        <span class="hl">${topGoal.count}件のセッション</span> が該当します。
+        ${ins.goals.length > 2 ? `<span class="hl-pink">${fmtGoalName(ins.goals[1].name)}</span>、<span class="hl-green">${fmtGoalName(ins.goals[2].name)}</span> が続きます。` : ''}</p>`;
       const stTop = ins.sessionTypes[0];
       const stPct = Math.round(stTop.count / ins.totalFacets * 100);
-      document.getElementById('gl-step-2').innerHTML = `<p>your most common session type is
-        <span class="hl">${fmtGoalName(stTop.name)}</span> — ${stPct}% of sessions (${stTop.count} total).
-        ${ins.sessionTypes.length > 2 ? `<span class="hl-amber">${fmtGoalName(ins.sessionTypes[1].name)}</span> and <span class="hl-pink">${fmtGoalName(ins.sessionTypes[2].name)}</span> follow.` : ''}</p>`;
+      document.getElementById('gl-step-2').innerHTML = `<p>最も多いセッション種別は
+        <span class="hl">${fmtSessionTypeName(stTop.name)}</span> で、全体の ${stPct}%（${stTop.count}件）です。
+        ${ins.sessionTypes.length > 2 ? `<span class="hl-amber">${fmtSessionTypeName(ins.sessionTypes[1].name)}</span>、<span class="hl-pink">${fmtSessionTypeName(ins.sessionTypes[2].name)}</span> がその後に続きます。` : ''}</p>`;
     }
 
     // ── Outcomes section ──
     if (ins && ins.outcomes && ins.outcomes.length) {
       const achieved = ins.outcomes.filter(o => o.name === 'fully_achieved' || o.name === 'mostly_achieved');
       const achievedPct = Math.round(achieved.reduce((s,o) => s+o.count, 0) / ins.totalFacets * 100);
-      document.getElementById('oc-step-0').innerHTML = `<p>how did your sessions go?
-        <span class="hl">${achievedPct}% of sessions</span> were fully or mostly achieved.
-        the donut shows the outcome breakdown.</p>`;
+      document.getElementById('oc-step-0').innerHTML = `<p>セッションの結果を見ると、
+        <span class="hl">${achievedPct}%のセッション</span> が「完全達成」または「ほぼ達成」でした。
+        ドーナツチャートは結果の内訳です。</p>`;
       const topFriction = ins.friction.length > 0 ? ins.friction[0] : null;
       document.getElementById('oc-step-1').innerHTML = `<p>${topFriction
-        ? `the most common friction point was <span class="hl-pink">${topFriction.name.replace(/_/g,' ')}</span> (${topFriction.count} times). ${ins.friction.length > 1 ? `<span class="hl-amber">${ins.friction[1].name.replace(/_/g,' ')}</span> hit ${ins.friction[1].count} times.` : ''}`
-        : 'remarkably few friction points.'}</p>`;
+        ? `最も多かったつまずきは <span class="hl-pink">${fmtFrictionName(topFriction.name)}</span> で、${topFriction.count}回発生しています。${ins.friction.length > 1 ? `<span class="hl-amber">${fmtFrictionName(ins.friction[1].name)}</span> も ${ins.friction[1].count}回ありました。` : ''}`
+        : '目立ったつまずきはほとんどありませんでした。'}</p>`;
       const topSuccess = ins.successFactors.length > 0 ? ins.successFactors[0] : null;
-      document.getElementById('oc-step-2').innerHTML = `<p>what made sessions succeed?
-        <span class="hl-green">${topSuccess ? topSuccess.name.replace(/_/g,' ') : 'good output'}</span>
-        was the #1 success factor${topSuccess ? ` (${topSuccess.count} sessions)` : ''}.
-        claude was rated <span class="hl">very helpful</span> or <span class="hl">essential</span> in
-        ${ins.helpfulness.filter(h => h.name === 'very_helpful' || h.name === 'essential').reduce((s,h) => s+h.count, 0)} of ${ins.totalFacets} sessions.</p>`;
+      document.getElementById('oc-step-2').innerHTML = `<p>成功に最も効いていた要因は
+        <span class="hl-green">${topSuccess ? fmtSuccessFactorName(topSuccess.name) : '良い出力'}</span>
+        ${topSuccess ? `で、${topSuccess.count}件のセッションに現れています。` : 'です。'}
+        Claude は ${ins.totalFacets}件中
+        ${ins.helpfulness.filter(h => h.name === 'very_helpful' || h.name === 'essential').reduce((s,h) => s+h.count, 0)}件で <span class="hl">「とても役立った」</span> または <span class="hl">「不可欠」</span> と評価されています。</p>`;
     }
   }
 
@@ -615,17 +692,17 @@
     const cacheHitPct = cacheTotal > 0 ? Math.round(o.totalCacheRead / cacheTotal * 100) : 0;
 
     document.getElementById('outro').innerHTML = `
-      <h2>the full picture</h2>
-      <p class="outro-subtitle">a snapshot of ${o.daySpan} days of building, exploring, and learning with ai</p>
+      <h2>全体像</h2>
+      <p class="outro-subtitle">${o.daySpan}日間の開発、探索、学習をまとめたスナップショット</p>
       <div class="outro-grid">
-        <div class="outro-card"><div class="val">${fmtNum(o.totalOutputTokens)}</div><div class="lbl">output tokens</div></div>
-        <div class="outro-card"><div class="val">${cacheHitPct}%</div><div class="lbl">cache hit rate</div></div>
-        <div class="outro-card"><div class="val">${ss.maxMessages}</div><div class="lbl">longest session (msgs)</div></div>
-        <div class="outro-card"><div class="val">${Math.round(ss.avgMessages)}</div><div class="lbl">avg messages / session</div></div>
-        <div class="outro-card"><div class="val">+${fmtNum(data.insights.linesAdded)}</div><div class="lbl">lines of code added</div></div>
-        <div class="outro-card"><div class="val">${data.insights.languages.length}</div><div class="lbl">languages used</div></div>
+        <div class="outro-card"><div class="val">${fmtNum(o.totalOutputTokens)}</div><div class="lbl">出力トークン</div></div>
+        <div class="outro-card"><div class="val">${cacheHitPct}%</div><div class="lbl">キャッシュ命中率</div></div>
+        <div class="outro-card"><div class="val">${ss.maxMessages}</div><div class="lbl">最長セッション</div></div>
+        <div class="outro-card"><div class="val">${Math.round(ss.avgMessages)}</div><div class="lbl">平均メッセージ数 / セッション</div></div>
+        <div class="outro-card"><div class="val">+${fmtNum(data.insights.linesAdded)}</div><div class="lbl">追加したコード行数</div></div>
+        <div class="outro-card"><div class="val">${data.insights.languages.length}</div><div class="lbl">使用言語数</div></div>
       </div>
-      <p class="outro-note">generated with claude code</p>
+      <p class="outro-note">Claude Code で生成</p>
     `;
   }
 
@@ -729,7 +806,7 @@
       .attr('r', 4).attr('fill', '#e8855a').attr('stroke', '#1a1b26').attr('stroke-width', 2)
       .style('cursor', 'pointer')
       .on('mousemove', (evt, d) => showTip(
-        `<strong>${d.date}</strong><br>${d.messages} messages<br>${d.sessions} sessions`, evt))
+        `<strong>${d.date}</strong><br>${d.messages}件のメッセージ<br>${d.sessions}件のセッション`, evt))
       .on('mouseleave', hideTip);
 
     // Busiest annotation
@@ -741,7 +818,7 @@
     annG.append('text').attr('class', 'annotation-text')
       .attr('x', x(parseDate(busiest))).attr('y', y(busiest.messages) - 46)
       .attr('text-anchor', 'middle')
-      .text(`busiest: ${busiest.messages} msgs`);
+      .text(`最多: ${busiest.messages}件`);
 
     let lastStep = -1;
     return function update(step) {
@@ -789,7 +866,7 @@
       .attr('transform', d => `translate(${d.x + offsetX},${d.y + offsetY})`)
       .style('cursor', 'pointer')
       .on('mousemove', (evt, d) => showTip(
-        `<strong>${d.data.name}</strong><br>${d.data.messages} messages<br>${d.data.sessions} sessions`, evt))
+        `<strong>${d.data.name}</strong><br>${d.data.messages}件のメッセージ<br>${d.data.sessions}件のセッション`, evt))
       .on('mouseleave', hideTip);
 
     nodes.append('circle')
@@ -870,7 +947,7 @@
       .style('cursor', 'pointer')
       .on('mousemove', (evt, d) => {
         const projs = d.topProjects.map(p => `${p[0]}: ${p[1]}`).join('<br>');
-        showTip(`<strong>${d.name}</strong>: ${d.count} uses<br><br>${projs}`, evt);
+        showTip(`<strong>${d.name}</strong>: ${d.count}回使用<br><br>${projs}`, evt);
       })
       .on('mouseleave', hideTip);
 
@@ -1024,7 +1101,7 @@
       .attr('stroke', '#1a1b26').attr('stroke-width', 1)
       .style('cursor', 'pointer')
       .on('mousemove', (evt, d) => showTip(
-        `<strong>${DAYS[d.day]} ${d.hour}:00 UTC</strong><br>${d.count} messages`, evt))
+        `<strong>${DAY_NAMES[d.day]} ${d.hour}:00 UTC</strong><br>${d.count}件のメッセージ`, evt))
       .on('mouseleave', hideTip);
 
     // Determine dominant days pattern
@@ -1087,7 +1164,7 @@
     const goals = ins.goals.slice(0, 10);
     const maxGoalCount = d3.max(goals, t => t.count);
     const goalsW = W - m.l - m.r;
-    const fmtName = n => n.replace(/_/g, ' ');
+    const fmtName = n => fmtGoalName(n);
     const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
     const rowH = Math.min((H - m.t - m.b) / goals.length, 32);
     const charW = 10.0;
@@ -1228,7 +1305,7 @@
       .attr('opacity', 0)
       .style('cursor', 'pointer')
       .on('mousemove', (evt, d) => showTip(
-        `<strong>${d.data.name.replace(/_/g,' ')}</strong><br>${d.data.count} sessions`, evt))
+        `<strong>${fmtOutcomeName(d.data.name)}</strong><br>${d.data.count}件のセッション`, evt))
       .on('mouseleave', function(evt, d) {
         hideTip();
         d3.select(this).transition().duration(200).attr('d', arc);
@@ -1257,7 +1334,7 @@
         .attr('fill', outcomeColors[o.name] || '#565f89');
       row.append('text').attr('x', 18).attr('y', 10)
         .attr('fill', '#c0caf5').attr('font-size', '11px').attr('font-family', 'JetBrains Mono, monospace')
-        .text(`${o.name.replace(/_/g, ' ')} (${o.count})`);
+        .text(`${fmtOutcomeName(o.name)} (${o.count})`);
     });
 
     // ── Friction bars (terminal style, shown in step 1) ──
@@ -1275,7 +1352,7 @@
     const fMaxBlocks = Math.max(10, Math.floor((fAvailW - fBxStart - 60) / fCharW));
 
     frictionG.append('text').attr('class', 'chart-title')
-      .attr('y', -15).text('friction points');
+      .attr('y', -15).text('つまずきポイント');
 
     const fRows = frictionG.selectAll('.term-row').data(frictionData).join('g')
       .attr('class', 'term-row')
@@ -1285,7 +1362,7 @@
       .attr('x', 0).attr('y', fRowH * 0.62).text('>');
     fRows.append('text').attr('class', 'bar-label')
       .attr('x', 18).attr('y', fRowH * 0.62)
-      .text(d => d.name.replace(/_/g, ' ').substring(0, fLabelW).padEnd(fLabelW));
+      .text(d => fmtFrictionName(d.name).substring(0, fLabelW).padEnd(fLabelW));
 
     const fBx = 18 + fLabelW * 7.2;
     const fBlockTexts = fRows.append('text').attr('class', 'bar-blocks')
@@ -1320,7 +1397,7 @@
       .attr('stroke', '#1a1b26').attr('stroke-width', 2)
       .style('cursor', 'pointer')
       .on('mousemove', (evt, d) => showTip(
-        `<strong>${d.data.name.replace(/_/g,' ')}</strong><br>${d.data.count} sessions`, evt))
+        `<strong>${fmtHelpfulnessName(d.data.name)}</strong><br>${d.data.count}件のセッション`, evt))
       .on('mouseleave', function() { hideTip(); d3.select(this).transition().duration(200).attr('d', arc); })
       .on('mouseenter', function() { d3.select(this).transition().duration(200).attr('d', arcHover); });
 
@@ -1328,7 +1405,7 @@
       .attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
       .attr('fill', '#c0caf5').attr('font-weight', 700).attr('font-size', '1.2rem')
       .attr('font-family', 'JetBrains Mono, monospace')
-      .text('helpfulness');
+      .text('有用度');
     const helpLegendG = helpG.append('g').attr('transform', `translate(${radius + 30},${-radius + 10})`);
     ins.helpfulness.forEach((h, i) => {
       const row = helpLegendG.append('g').attr('transform', `translate(0,${i * 24})`);
@@ -1336,7 +1413,7 @@
         .attr('fill', helpColors[h.name] || '#565f89');
       row.append('text').attr('x', 18).attr('y', 10)
         .attr('fill', '#c0caf5').attr('font-size', '11px').attr('font-family', 'JetBrains Mono, monospace')
-        .text(`${h.name.replace(/_/g, ' ')} (${h.count})`);
+        .text(`${fmtHelpfulnessName(h.name)} (${h.count})`);
     });
 
     const achieved = ins.outcomes.filter(o => o.name === 'fully_achieved' || o.name === 'mostly_achieved');
@@ -1386,7 +1463,7 @@
         centerText.transition().delay(600).duration(500)
           .attr('opacity', 1).text(`${achievedPct}%`);
         centerLabel.transition().delay(700).duration(400)
-          .attr('opacity', 1).text('success rate');
+          .attr('opacity', 1).text('達成率');
       } else if (step === 1) {
         donutG.transition().duration(400).attr('opacity', 0);
         helpG.transition().duration(400).attr('opacity', 0);

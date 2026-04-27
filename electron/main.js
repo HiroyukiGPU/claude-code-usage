@@ -45,7 +45,7 @@ function runPython(scriptPath, outputPath) {
 
     const tryNext = (index, lastError) => {
       if (index >= candidates.length) {
-        reject(lastError || new Error('Python was not found.'));
+        reject(lastError || new Error('Python が見つかりませんでした。'));
         return;
       }
 
@@ -169,16 +169,16 @@ async function refreshData() {
 function buildMenu() {
   const template = [
     {
-      label: 'File',
+      label: 'ファイル',
       submenu: [
         {
-          label: 'Refresh Data',
+          label: 'データを更新',
           accelerator: 'CmdOrCtrl+R',
           click: async () => {
             try {
               await refreshData();
             } catch (error) {
-              await dialog.showErrorBox('Refresh failed', String(error.message || error));
+              await dialog.showErrorBox('更新に失敗しました', String(error.message || error));
             }
           }
         },
@@ -186,7 +186,7 @@ function buildMenu() {
       ]
     },
     {
-      label: 'View',
+      label: '表示',
       submenu: [
         { role: 'reload' },
         { role: 'forceReload' },
@@ -206,6 +206,7 @@ function buildMenu() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
+    title: 'code usage',
     width: 1440,
     height: 960,
     minWidth: 1080,
@@ -226,10 +227,10 @@ function renderFailure(error) {
   ));
 
   return `<!doctype html>
-  <html lang="en">
+  <html lang="ja">
     <head>
       <meta charset="utf-8">
-      <title>Claude Code Visualizer</title>
+      <title>code usage</title>
       <style>
         body {
           margin: 0;
@@ -272,9 +273,9 @@ function renderFailure(error) {
     </head>
     <body>
       <main>
-        <h1>Could not generate visualization data</h1>
-        <p>The app runs <code>process_data.py</code> against <code>~/.claude</code> on launch.</p>
-        <p>Confirm that Python 3 is installed and Claude Code has local session history.</p>
+        <h1>可視化データを生成できませんでした</h1>
+        <p>このアプリは起動時に <code>process_data.py</code> を使って <code>~/.claude</code> を読み込みます。</p>
+        <p>Python 3 がインストールされていて、Claude Code にローカルのセッション履歴があることを確認してください。</p>
         <pre>${message}</pre>
       </main>
     </body>

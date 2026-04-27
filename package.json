@@ -1,7 +1,7 @@
 {
-  "name": "claude-code-visualizer",
+  "name": "code-usage",
   "version": "1.0.0",
-  "description": "Desktop app wrapper for the Claude Code visualizer",
+  "description": "Desktop app for visualizing Claude Code usage",
   "main": "electron/main.js",
   "scripts": {
     "start": "node electron/launch.js",
@@ -9,8 +9,8 @@
     "pack": "electron-builder --dir"
   },
   "build": {
-    "appId": "com.aybidi.claude-code-visualizer",
-    "productName": "Claude Code Visualizer",
+    "appId": "com.aybidi.code-usage",
+    "productName": "code usage",
     "files": [
       "electron/**/*",
       "package.json",
