@@ -1,0 +1,30 @@
+# Generated data (contains your personal session data)
+data.json
+sample-data/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code project files
+.claude/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Env
+.env
+.env.*
+
+# Electron / Node
+node_modules/
+dist/

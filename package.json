@@ -1,0 +1,42 @@
+{
+  "name": "claude-code-visualizer",
+  "version": "1.0.0",
+  "description": "Desktop app wrapper for the Claude Code visualizer",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node electron/launch.js",
+    "dist": "electron-builder",
+    "pack": "electron-builder --dir"
+  },
+  "build": {
+    "appId": "com.aybidi.claude-code-visualizer",
+    "productName": "Claude Code Visualizer",
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "README.md",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "index.html",
+        "to": "app/index.html"
+      },
+      {
+        "from": "process_data.py",
+        "to": "app/process_data.py"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.3.0",
+    "electron-builder": "^25.1.8"
+  }
+}
